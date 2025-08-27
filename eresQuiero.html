@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover" />
+  <title>Carta TikTok</title>
+  <style>
+    :root {
+      --accent: #ff4d94;
+      --bg1: #fff4f8;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #000;
+    }
+
+    .viewport {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage {
+      width: 100vh;
+      height: 80vh;
+      background: linear-gradient(180deg, var(--bg1), #ffeef6 40%, #fff 100%);
+      border-radius: 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+    }
+
+    .video-box {
+      flex: 5;
+      background: #000;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .video-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .paper {
+      flex: 3;
+      background: #fff;
+      border-radius: 18px;
+      padding: 44px 48px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .12);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .envelope {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 320px;
+      height: 70px;
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .12);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .message {
+      flex: 1;
+      font-size: 24px;
+      color: #222;
+    }
+
+    .message p {
+      margin: 0;
+      font-family: 'Georgia', serif;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 6px;
+      height: 24px;
+      margin-left: 4px;
+      background: #222;
+      animation: blink 1s steps(2) infinite;
+      vertical-align: bottom;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0
+      }
+    }
+
+    .player-btn {
+      position: absolute;
+      right: 100px;
+      bottom: 200px;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      font-weight: bold;
+      padding: 16px 26px;
+      border-radius: 50px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  
+  <div class="viewport">
+    
+    <div class="stage">
+      
+
+      <!-- VIDEO a la izquierda (loop infinito) -->
+      <div class="video-box">
+        <div class="envelope">Para ti amor🎶🎵🎧 ❤️💖💌</div>
+        <video id="video" muted loop>
+          <source src="onichan-corridos_AikNxR19.mp4" type="video/mp4">
+          Tu navegador no admite la etiqueta de video.
+        </video>
+      </div>
+
+      <!-- CARTA a la derecha -->
+      <div class="paper">
+        <div class="message">
+          <p id="line"></p><span id="cursor" class="cursor"></span>
+        </div>
+        <div class="footer">Te Amoo <strong>Para Ti Amor Andrea</strong></div>
+      </div>
+
+      <button class="player-btn" id="playBtn">▶️ Iniciar</button>
+    </div>
+  </div>
+
+  <!-- AUDIO -->
+  <audio id="audio">
+    <source src="sonido ovichar M.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const audio = document.getElementById('audio');
+    const video = document.getElementById('video');
+    const playBtn = document.getElementById('playBtn');
+    const lineEl = document.getElementById('line');
+    const cursor = document.getElementById('cursor');
+
+    let charDelay = 40;
+
+    // efecto de escribir
+    function typeText(text) {
+      lineEl.textContent = "";
+      cursor.style.display = 'inline-block';
+      let i = 0;
+      function step() {
+        if (i <= text.length) {
+          lineEl.textContent = text.slice(0, i);
+          i++;
+          setTimeout(step, charDelay);
+        } else {
+          cursor.style.display = 'none';
+        }
+      }
+      step();
+    }
+
+    // frases sincronizadas con el audio
+    const sync = [
+      { time: 3, text: "Mami, eres lo que quiero cuando veo tu sonrisa Y es lo que me debilita, quiero llevarte a una cita." },
+      { time: 14, text: "Yo te quiero enseñar todo el amor que yo te tengo Tan sencilla que tú eres... Para mí, tú eres perfecta." },
+      { time: 24, text: "Yo te quiero amar Te quiero enseñar El amor y más Y eres perfecta" },
+      { time: 36, text: "Tu cuerpo hermoso Que luce tan bello Y esos ojitos Ni se diga más Ni se diga más" },
+      { time: 45, text: "Ahí te va, chiquitita Puro Emmanuel Cortés No quiero perder tus besos Nuestra historia es un cuento" }
+    ];
+
+    let lastTime = -1;
+
+    // el audio controla los mensajes
+    audio.addEventListener("timeupdate", () => {
+      let current = Math.floor(audio.currentTime);
+
+      if (current !== lastTime) {
+        let match = sync.find(s => s.time === current);
+        if (match) {
+          typeText(match.text);
+        }
+        lastTime = current;
+      }
+    });
+
+    // cuando el audio termine: parar solo el audio (el video sigue en loop)
+    audio.addEventListener("ended", () => {
+      playBtn.textContent = "▶️ Iniciar";
+    });
+
+    // botón play / pausa
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.currentTime = 0;
+        video.currentTime = 0;
+        audio.play().catch(e => console.log("Error de audio:", e));
+        video.play().catch(e => console.log("Error de video:", e));
+        playBtn.textContent = "⏸️ Pausar";
+      } else {
+        audio.pause();
+        video.pause(); // también pausamos video si lo paras manualmente
+        playBtn.textContent = "▶️ Iniciar";
+      }
+    });
+  </script>
+</body>
+
+</html>
